@@ -8,8 +8,9 @@ Getting Started
 User Guide
 
 * [DART]
+  * [Example]
   * [Baking]
   * [Performance]
   * [GUI Support]
-  * [Example]
+
 
