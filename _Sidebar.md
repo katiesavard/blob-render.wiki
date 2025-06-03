@@ -2,7 +2,7 @@
 
 Getting Started 
 
-* [Requirements]((https://github.com/katiesavarc/blob-render/wiki/Requirements)
+* [Requirements](https://github.com/katiesavarc/blob-render/wiki/Requirements)
 * [Installation](https://github.com/katiesavarc/blob-render/wiki/Installation)
 
 User Guide
