@@ -10,13 +10,21 @@ Converts raw PLUTO simulation output into an estimate of the optically-thin radi
 
 1. **PLUTO simulation output**, placed in `sim_data/<system_name>/` (i.e. under `SIM_DAT`, see [Configuration](Configuration)). This needs to be a complete PLUTO output directory (`grid.out`, `flt.out`/`dbl.out`, and the field files like `prs.NNNN.flt`, `rho.NNNN.flt`, etc.) — not just the raw field files on their own.
 
-2. **A precomputed blob-position file**, `disp_array_<system_name>.npy`, in the same directory. This is specific to this analysis pipeline — it is **not** a standard PLUTO output, and nothing in blobrender currently generates it for you. It's a per-timestep array of the blob's position, used purely to crop the (potentially huge) simulation grid down to a small window around the blob before doing the expensive interpolation step, since the blob moves outward over time. If this file is missing, the script raises a clear error telling you what's expected rather than an opaque stack trace. When it runs, it also prints which position it cropped around and which file that came from, e.g.:
+2. **A crop strategy**, set via `crop_mode`. Before the expensive interpolation step, the script crops the (potentially huge) simulation grid down to a smaller window — how it decides that window is now a real, configurable choice rather than one fixed behavior:
 
-   ```
-   Cropping frame around position 812.4 (timestep 3, from disp_array_maxij1820_simulation.npy)
-   ```
+   - `crop_mode: position` (default) — crops a window centred on a precomputed per-timestep blob-position file, `disp_array_<system_name>.npy`, in the same directory as your PLUTO output. This file is specific to this analysis pipeline — it is **not** a standard PLUTO output, and nothing in blobrender generates it for you. If it's missing, the script raises a clear error explaining what's expected. When it runs, it prints which position it cropped around and which file that came from:
 
-   If you're bringing your own simulation and don't have this file, you have two options: precompute one in the same format, or adapt the script to use `find_limits()` (already present in the code, currently unused) which detects the blob's position from the emissivity data directly instead of relying on a precomputed lookup.
+     ```
+     Cropping frame around position 812.4 (timestep 3, from disp_array_maxij1820_simulation.npy)
+     ```
+
+     Window size is controlled by `crop_size_r` (radial axis, a flat truncation from the start of the axis — not centred) and `crop_size_z` (vertical axis, centred on the blob position).
+
+   - `crop_mode: detect` — no position file needed. Detects where there's emission in the data directly and crops around it with a `crop_buffer_size` margin, falling back to a minimum window size `crop_min_size` if the detected region is smaller than that. Its detection threshold is a fixed assumption too, so it may not suit every simulation's flux scale — worth checking the crop it picks looks sensible for your data.
+
+   - `crop_mode: none` — no cropping, processes the full domain. Always correct regardless of your simulation's setup, but slower and more memory-hungry, and the larger frame carries through `fits-conversion`/`pad-fits`/`predict` too.
+
+   If you're bringing your own simulation and don't have a position file, use `crop_mode: detect` or `crop_mode: none` instead of `position`.
 
 ## Relevant config keys (`default_simulation.yaml`)
 
@@ -34,6 +42,9 @@ Converts raw PLUTO simulation output into an estimate of the optically-thin radi
 | `eta` | radiative efficiency parameter |
 | `yresolution` | used both as an output-image resolution value and, in this script, as a grid-to-pixel-index conversion factor for the position-based crop — the same key does double duty, worth knowing if you're tuning it for one purpose and see an effect on the other |
 | `load_interp` | if `true`, load a previously-computed interpolation instead of recomputing it |
+| `crop_mode` | `position` (default), `detect`, or `none` — see above |
+| `crop_size_r`, `crop_size_z` | crop window size in pixels, used when `crop_mode: position` |
+| `crop_buffer_size`, `crop_min_size` | padding and minimum window size in pixels, used when `crop_mode: detect` |
 
 ## Outputs
 
