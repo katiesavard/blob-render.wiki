@@ -1,1 +1,1 @@
-:construction: this wiki page is under construction :construction:
+🗄️ **Archived** along with [DART](DART) — DART's Tkinter GUI isn't part of the current blobrender package. Note that even when it was, a Tkinter GUI inherently needs a system Python built with Tk support and a display — not something available on most headless cluster/HPC login nodes.
